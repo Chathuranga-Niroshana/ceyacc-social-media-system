@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  auth-db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: authuser
+      POSTGRES_PASSWORD: authpass
+      POSTGRES_DB: authdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+    
+  auth-service:
+    build: ./auth-service
+    depends_on:
+      - auth-db
+    environment:
+      DATABASE_URL: postgres://authuser:authpass@auth-db:5432/authdb
+    ports:
+      - "8000:8000"
+
+volumes:
+  auth_db_data:
